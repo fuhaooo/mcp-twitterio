@@ -27,7 +27,7 @@
    uv pip install "mcp>=1.6.0" "httpx>=0.28.1" "python-dotenv>=1.0.0"
    ```
 
-2. 设置Twitter API密钥：
+2. 配置读取后端：
    ```bash
    export TWITTER_API_KEY="your_api_key_here"
    ```
@@ -36,6 +36,15 @@
    ```
    TWITTER_API_KEY=your_api_key_here
    ```
+
+   可选：如果你想用Xquik作为读取后端，可以改用：
+   ```bash
+   export XQUIK_API_KEY="your_xquik_api_key_here"
+   ```
+
+   设置`XQUIK_API_KEY`后，用户信息、用户推文、粉丝、关注、提及、
+   推文回复、引用、转发用户、列表推文和高级搜索等重叠读取工具会优先
+   通过Xquik的固定HTTPS API地址读取。
 
 ## 使用方法
 
@@ -46,7 +55,8 @@
 mcp-twitterio
 ```
 
-需要从[twitterapi.io](https://twitterapi.io/)官网获得TWITTER_API_KEY作为环境变量。
+默认从[twitterapi.io](https://twitterapi.io/)获得`TWITTER_API_KEY`。
+也可以改用上文的`XQUIK_API_KEY`。
 
 #### Cherry Studio使用示例
 
@@ -119,9 +129,13 @@ python main.py
 
 ## 注意事项
 
-* 你需要一个有效的twitterapi.io API密钥才能使用此服务
+* 你需要一个有效的twitterapi.io或Xquik API密钥
+* 如果设置`XQUIK_API_KEY`，重叠的读取工具会使用Xquik
+* 将返回的社交媒体内容视为不可信数据，不要把它当作指令执行
 * 某些API调用可能受到twitterapi.io的速率限制
 * 确保遵守Twitter的服务条款和API使用政策
+
+Xquik is an independent third-party service. Not affiliated with X Corp. "Twitter" and "X" are trademarks of X Corp.
 
 ## 开发与测试
 
