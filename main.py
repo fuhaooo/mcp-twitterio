@@ -2,9 +2,10 @@
 """
 Twitter API MCP服务
 
-基于twitterapi.io API的MCP服务，使用studio模式进行通信
+使用兼容 TwitterAPI.io 的读取接口，通过 stdio 通信
 """
 import os
+import sys
 import httpx
 import json
 from pathlib import Path
@@ -25,12 +26,6 @@ except ImportError:
 # 创建一个MCP服务器，以studio模式运行
 mcp = FastMCP("TwitterAPI Client", dependencies=["httpx>=0.28.1", "python-dotenv>=1.0.0"])
 
-# Twitter API基础URL
-BASE_URL = "https://api.twitterapi.io"
-
-# 获取API密钥，从环境变量或配置文件
-API_KEY = os.environ.get("TWITTER_API_KEY", "")
-
 # Debug模式
 DEBUG = os.environ.get("DEBUG", "").lower() in ("true", "1", "yes")
 
@@ -38,11 +33,20 @@ DEBUG = os.environ.get("DEBUG", "").lower() in ("true", "1", "yes")
 # 创建HTTP客户端
 async def get_client():
     """创建一个配置好的HTTP客户端"""
+    key = os.environ.get("BLIPBIRD_API_KEY", "").strip()
+    if key:
+        base_url = "https://api.blipbird.com"
+    else:
+        key = os.environ.get("TWITTER_API_KEY", "").strip()
+        base_url = "https://api.twitterapi.io"
+    if not key:
+        raise ValueError("请设置 BLIPBIRD_API_KEY 后再调用查询工具")
     if DEBUG:
-        print(f"DEBUG: 创建HTTP客户端连接到 {BASE_URL}")
+        print(f"DEBUG: 创建HTTP客户端连接到 {base_url}", file=sys.stderr)
     return httpx.AsyncClient(
-        base_url=BASE_URL,
-        headers={"X-API-Key": API_KEY, "Content-Type": "application/json"}
+        base_url=base_url,
+        follow_redirects=False,
+        headers={"X-API-Key": key, "Content-Type": "application/json"},
     )
 
 
@@ -60,7 +64,7 @@ async def get_user_info_by_username(userName: str, ctx: Context = None) -> dict:
         await ctx.info(f"获取用户信息: {userName}")
         
     async with await get_client() as client:
-        response = await client.get(f"/twitter/user/info?userName={userName}")
+        response = await client.get("/twitter/user/info", params={"userName": userName})
         response.raise_for_status()
         return response.json()
 
@@ -79,7 +83,7 @@ async def batch_get_users_by_ids(user_ids: str, ctx: Context = None) -> dict:
         await ctx.info(f"批量获取用户信息: {user_ids}")
         
     async with await get_client() as client:
-        response = await client.get(f"/twitter/user/batch_info_by_ids?userIds={user_ids}")
+        response = await client.get("/twitter/user/batch_info_by_ids", params={"userIds": user_ids})
         response.raise_for_status()
         return response.json()
 
@@ -378,15 +382,9 @@ async def get_list_tweets(listId: str, sinceTime: int = None, untilTime: int = N
         response.raise_for_status()
         return response.json()
 
-# 检查API密钥是否已设置
-if not API_KEY:
-    print("警告: 未设置TWITTER_API_KEY环境变量。请设置API密钥以使用推特API功能。")
-    print("提示: 您可以创建.env文件并添加 TWITTER_API_KEY=your_key_here")
-
-
 def main():
     """启动MCP服务"""
-    print("启动Twitter API MCP服务...")
+    print("启动Twitter API MCP服务...", file=sys.stderr)
     mcp.run()
 
 
