@@ -1,6 +1,6 @@
 # Twitter API MCP服务
 
-这是一个基于Model Context Protocol (MCP)的Twitter API客户端，使用[twitterapi.io](https://twitterapi.io/)的API服务来获取Twitter数据。该服务允许AI助手（如Claude）查询Twitter数据，包括用户信息、推文、趋势等。
+这是一个基于Model Context Protocol (MCP)的Twitter API客户端，支持通过 Blipbird 的 TwitterAPI.io 兼容接口读取数据。该服务允许AI助手（如Claude）查询Twitter数据，包括用户信息、推文、趋势等。
 
 ## 功能
 
@@ -29,12 +29,12 @@
 
 2. 设置Twitter API密钥：
    ```bash
-   export TWITTER_API_KEY="your_api_key_here"
+   export BLIPBIRD_API_KEY="your_blipbird_key_here"
    ```
    
    或者创建一个`.env`文件：
    ```
-   TWITTER_API_KEY=your_api_key_here
+   BLIPBIRD_API_KEY=your_blipbird_key_here
    ```
 
 ## 使用方法
@@ -46,7 +46,7 @@
 mcp-twitterio
 ```
 
-需要从[twitterapi.io](https://twitterapi.io/)官网获得TWITTER_API_KEY作为环境变量。
+TwitterAPI.io 已停服。使用包含此改动的版本时，请在 MCP 进程的环境中设置 `BLIPBIRD_API_KEY` 并重启。工具名称、参数和分页方式不变。新密钥优先，旧变量 `TWITTER_API_KEY` 仍只指向原服务，查询失败时不会自动切换。
 
 #### Cherry Studio使用示例
 
@@ -119,8 +119,7 @@ python main.py
 
 ## 注意事项
 
-* 你需要一个有效的twitterapi.io API密钥才能使用此服务
-* 某些API调用可能受到twitterapi.io的速率限制
+* 查询按接口和实际返回结果计费。批量用户查询按账号计费，翻页会发起新请求。详见[接口与费率](https://blipbird.com/docs/twitterapi-io)。
 * 确保遵守Twitter的服务条款和API使用政策
 
 ## 开发与测试
